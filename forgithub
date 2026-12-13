@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recurso Educativo Digital — Navegador de 3 Recursos</title>
+  <style>
+    :root {
+      --bg-outer: #3f3f3f;
+      --bg-card: #fdf7fb;
+      --purple: #7e1c8c;
+      --purple-dark: #581063;
+      --red: #c92a2a;
+      --yellow-btn: #f4c430;
+      --yellow-hover: #e0ae18;
+      --parchment: #d8c398;
+      --parchment-border: #b59d6d;
+      --ink: #1e293b;
+      --line: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* Barra superior de navegación entre los 3 recursos */
+    .top-nav {
+      width: 100%;
+      max-width: 980px;
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 12px 12px 0 0;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 3px solid var(--purple);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      border: 1px solid #475569;
+      background: #334155;
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: #475569;
+    }
+
+    .nav-pill.active {
+      background: var(--yellow-btn);
+      color: #1e293b;
+      border-color: var(--yellow-hover);
+    }
+
+    /* Contenedor principal tipo lienzo de las capturas */
+    .stage {
+      width: 100%;
+      max-width: 980px;
+      background: var(--bg-card);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      border: 2px solid #e2e8f0;
+    }
+
+    /* Encabezado institucional replicado en las vistas */
+    .header-banner {
+      background: #ffffff;
+      padding: 12px 20px;
+      border-bottom: 3px solid var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-unl {
+      background: var(--purple);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+      font-size: 0.95rem;
+    }
+
+    .brand-text {
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      color: var(--purple);
+      font-size: 0.92rem;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .screen {
+      display: none;
+      padding: 24px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Portada (inspirada en la 1ra captura) */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 20px;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .red-rule {
+      height: 3px;
+      background: var(--red);
+      margin: 12px 0 16px;
+      border-radius: 2px;
+    }
+
+    .btn-empezar {
+      background: var(--yellow-btn);
+      color: #1e293b;
+      border: 2px solid #ca9a04;
+      padding: 10px 26px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #b48904;
+    }
+
+    .btn-empezar:hover {
+      background: var(--yellow-hover);
+    }
+
+    /* Menú Principal (inspirado en la 2da captura) */
+    .menu-heading {
+      text-align: center;
+      color: var(--purple);
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin: 6px 0 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .menu-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      max-width: 720px;
+      margin: 0 auto 20px;
+    }
+
+    .btn-parchment {
+      background: var(--parchment);
+      border: 2px solid var(--parchment-border);
+      color: #1e293b;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 0 #9c8454;
+      text-transform: uppercase;
+    }
+
+    .btn-parchment:hover {
+      filter: brightness(0.97);
+    }
+
+    /* Vista de Contenidos / 3 Recursos (inspirada en la 3ra captura) */
+    .resource-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .resource-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .res-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .res-tab.active {
+      background: var(--purple);
+      color: #ffffff;
+      border-color: var(--purple-dark);
+    }
+
+    .footer-nav {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mascot-box {
+      background: #ffffff;
+      border: 2px solid #e9d5ff;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+
+    .mascot-emoji {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .coef-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+
+    .coef-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .coef-box input {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      font-size: 0.92rem;
+    }
+
+    iframe.exe-frame {
+      width: 100%;
+      height: 540px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .cover-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superior persistente para navegar por los 3 recursos -->
+  <nav class="top-nav" aria-label="Navegación general de recursos">
+    <div class="nav-group">
+      <button type="button" class="nav-pill active" id="pill-portada" onclick="goScreen('portada')">Portada</button>
+      <button type="button" class="nav-pill" id="pill-menu" onclick="goScreen('menu')">Menú Principal</button>
+      <button type="button" class="nav-pill" id="pill-contenidos" onclick="goScreen('contenidos')">3 Recursos Interactivos</button>
+    </div>
+    <div class="nav-group">
+      <button type="button" class="nav-pill" onclick="selectResource(0)">Recurso 1</button>
+      <button type="button" class="nav-pill" onclick="selectResource(1)">Recurso 2</button>
+      <button type="button" class="nav-pill" onclick="selectResource(2)">Recurso 3</button>
+    </div>
+  </nav>
+
+  <main class="stage">
+    <!-- Encabezado común en todas las vistas -->
+    <header class="header-banner">
+      <div class="brand-box">
+        <span class="badge-unl">UNL</span>
+        <div class="brand-text">
+          <div class="brand-title">Recurso Educativo Digital</div>
+          <div class="brand-sub">Universidad Nacional de Loja · Unidad de Educación en Línea</div>
+        </div>
+      </div>
+      <div style="font-size: 0.85rem; font-weight: 700; color: var(--red);">
+        Navegador de 3 Recursos Interactivos
+      </div>
+    </header>
+
+    <!-- PANTALLA 1: PORTADA -->
+    <section id="screen-portada" class="screen active">
+      <div class="cover-grid">
+        <div>
+          <div style="color: var(--purple); font-weight: 800; font-size: 0.9rem; text-transform: uppercase;">
+            Recurso Educativo Digital
+          </div>
+          <h1 style="color: var(--red); margin: 6px 0; font-size: 1.85rem;">
+            LABORATORIOS INTERACTIVOS DE MATEMÁTICA Y ESTADÍSTICA
+          </h1>
+          <div class="red-rule"></div>
+          <p style="margin: 0 0 8px; font-weight: 700; color: var(--purple);">
+            Exploración Guiada en 3 Módulos / Recursos
+          </p>
+          <p style="margin: 0 0 18px; color: #334155; font-size: 0.95rem;">
+            Accede al menú principal o navega directamente entre los 3 recursos interactivos desarrollados para práctica y análisis paso a paso.
+          </p>
+          <button type="button" class="btn-empezar" onclick="goScreen('menu')">Empezar</button>
+        </div>
+
+        <div class="mascot-box">
+          <span class="mascot-emoji" aria-hidden="true">🐻💻</span>
+          <strong>Guía Interactivo UNL</strong>
+          <p style="margin: 6px 0 0;">
+            Selecciona <em>Empezar</em> para ver el menú o usa la barra superior para ir directo a cada recurso.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: MENÚ PRINCIPAL -->
+    <section id="screen-menu" class="screen">
+      <h2 class="menu-heading">MENÚ PRINCIPAL</h2>
+
+      <div class="menu-buttons">
+        <button type="button" class="btn-parchment" onclick="openResourceScreen(0)">
+          1. Raíces, Factor y Horner
+        </button>
+        <button type="button" class="btn-parchment" onclick="openResourceScreen(1)">
+          2. Tendencia, Dispersión y Reporte
+        </button>
+        <button type="button" class="btn-parchment" onclick="openResourceScreen(2)">
+          3. Cuantiles (Q, D y P)
+        </button>
+        <button type="button" class="btn-parchment" onclick="goScreen('portada')">
+          Volver a Portada
+        </button>
+      </div>
+
+      <div class="mascot-box" style="max-width: 720px; margin: 0 auto;">
+        <span class="mascot-emoji" aria-hidden="true">🐻👉</span>
+        Elige cualquiera de los 3 recursos para interactuar con sus actividades individuales.
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: CONTENIDOS / NAVEGACIÓN DE LOS 3 RECURSOS -->
+    <section id="screen-contenidos" class="screen">
+      <div class="resource-card">
+        <div class="resource-tabs" role="tablist" aria-label="Seleccionar recurso individual">
+          <button type="button" class="res-tab active" id="tab-0" onclick="selectResource(0)">
+            Recurso 1: Horner y Raíces
+          </button>
+          <button type="button" class="res-tab" id="tab-1" onclick="selectResource(1)">
+            Recurso 2: Estadística y Reporte
+          </button>
+          <button type="button" class="res-tab" id="tab-2" onclick="selectResource(2)">
+            Recurso 3: Cuantiles
+          </button>
+        </div>
+
+        <!-- Panel Recurso 1 -->
+        <div id="res-panel-0" class="res-panel">
+          <h3 style="margin: 0 0 6px; color: var(--purple);">
+            Recurso 1: Laboratorio de Raíces, Teorema del Factor y Esquema de Horner
+          </h3>
+          <p style="margin: 0 0 12px; font-size: 0.9rem; color: #475569;">
+            Evalúa un polinomio de grado 4 en un valor candidato <em>a</em> y comprueba el residuo según el Teorema del Factor.
+          </p>
+
+          <div class="lab-grid">
+            <div class="coef-box"><label for="c4">Coef. x⁴ (a₄)</label><input id="c4" type="number" value="1" oninput="evalHorner()"></div>
+            <div class="coef-box"><label for="c3">Coef. x³ (a₃)</label><input id="c3" type="number" value="-10" oninput="evalHorner()"></div>
+            <div class="coef-box"><label for="c2">Coef. x² (a₂)</label><input id="c2" type="number" value="35" oninput="evalHorner()"></div>
+            <div class="coef-box"><label for="c1">Coef. x¹ (a₁)</label><input id="c1" type="number" value="-50" oninput="evalHorner()"></div>
+            <div class="coef-box"><label for="c0">Término ind. (a₀)</label><input id="c0" type="number" value="24" oninput="evalHorner()"></div>
+            <div class="coef-box"><label for="cand-a">Candidato (a)</label><input id="cand-a" type="number" value="1" oninput="evalHorner()"></div>
+          </div>
+
+          <div id="horner-output" class="result-box"></div>
+
+          <!-- Si subes tu exportación de eXeLearning del Recurso 1 a ./recurso-1/index.html, descomenta este iframe -->
+          <!-- <iframe class="exe-frame" src="./recurso-1/index.html" title="Exportación eXeLearning Recurso 1"></iframe> -->
+        </div>
+
+        <!-- Panel Recurso 2 -->
+        <div id="res-panel-1" class="res-panel" style="display: none;">
+          <h3 style="margin: 0 0 6px; color: var(--purple);">
+            Recurso 2: Laboratorio de Tendencia Central, Dispersión y Reporte Estadístico
+          </h3>
+          <p style="margin: 0 0 12px; font-size: 0.9rem; color: #475569;">
+            Ingresa datos separados por comas para calcular media, mediana, rango y desviación estándar muestral.
+          </p>
+
+          <label for="stats-input" style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">
+            Conjunto de datos numéricos:
+          </label>
+          <input id="stats-input" type="text" value="12, 15, 15, 18, 22" oninput="evalStats()"
+            style="width: 100%; padding: 8px; border: 1px solid #94a3b8; border-radius: 8px;" />
+
+          <div id="stats-output" class="result-box"></div>
+
+          <!-- Si subes tu exportación de eXeLearning del Recurso 2 a ./recurso-2/index.html, descomenta este iframe -->
+          <!-- <iframe class="exe-frame" src="./recurso-2/index.html" title="Exportación eXeLearning Recurso 2"></iframe> -->
+        </div>
+
+        <!-- Panel Recurso 3 -->
+        <div id="res-panel-2" class="res-panel" style="display: none;">
+          <h3 style="margin: 0 0 6px; color: var(--purple);">
+            Recurso 3: Laboratorio de Cuantiles: Cuartiles, Deciles y Percentiles
+          </h3>
+          <p style="margin: 0 0 12px; font-size: 0.9rem; color: #475569;">
+            Calcula la posición y el valor aproximado de un percentil (Pₖ) sobre un conjunto de datos ordenados.
+          </p>
+
+          <div class="lab-grid" style="grid-template-columns: 2fr 1fr;">
+            <div class="coef-box">
+              <label for="quant-data">Datos (separados por comas)</label>
+              <input id="quant-data" type="text" value="10, 20, 30, 40, 50, 60, 70, 80" oninput="evalQuantile()">
+            </div>
+            <div class="coef-box">
+              <label for="quant-k">Percentil k (1 a 99)</label>
+              <input id="quant-k" type="number" min="1" max="99" value="50" oninput="evalQuantile()">
+            </div>
+          </div>
+
+          <div id="quant-output" class="result-box"></div>
+
+          <!-- Si subes tu exportación de eXeLearning del Recurso 3 a ./recurso-3/index.html, descomenta este iframe -->
+          <!-- <iframe class="exe-frame" src="./recurso-3/index.html" title="Exportación eXeLearning Recurso 3"></iframe> -->
+        </div>
+
+        <!-- Botones Atrás / Siguiente como en la 3ra captura -->
+        <div class="footer-nav">
+          <button type="button" class="btn-parchment" onclick="prevResource()">atrás</button>
+          <button type="button" class="btn-parchment" onclick="goScreen('menu')">Menú Principal</button>
+          <button type="button" class="btn-parchment" onclick="nextResource()">Siguiente</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentResourceIndex = 0;
+
+    function goScreen(name) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+
+      document.querySelectorAll('.top-nav .nav-pill').forEach(btn => btn.classList.remove('active'));
+      const pill = document.getElementById('pill-' + name);
+      if (pill) pill.classList.add('active');
+    }
+
+    function openResourceScreen(index) {
+      selectResource(index);
+      goScreen('contenidos');
+    }
+
+    function selectResource(index) {
+      currentResourceIndex = ((index % 3) + 3) % 3;
+      document.querySelectorAll('.res-panel').forEach((panel, i) => {
+        panel.style.display = i === currentResourceIndex ? 'block' : 'none';
+      });
+      document.querySelectorAll('.res-tab').forEach((tab, i) => {
+        tab.classList.toggle('active', i === currentResourceIndex);
+      });
+      goScreen('contenidos');
+    }
+
+    function nextResource() {
+      selectResource(currentResourceIndex + 1);
+    }
+
+    function prevResource() {
+      if (currentResourceIndex === 0) {
+        goScreen('menu');
+      } else {
+        selectResource(currentResourceIndex - 1);
+      }
+    }
+
+    function evalHorner() {
+      const coeffs = [
+        Number(document.getElementById('c4').value) || 0,
+        Number(document.getElementById('c3').value) || 0,
+        Number(document.getElementById('c2').value) || 0,
+        Number(document.getElementById('c1').value) || 0,
+        Number(document.getElementById('c0').value) || 0
+      ];
+      const a = Number(document.getElementById('cand-a').value) || 0;
+
+      // Esquema de Horner: b_0 = a_n; b_k = a_{n-k} + b_{k-1} * a
+      const b = [coeffs[0]];
+      for (let i = 1; i < coeffs.length; i++) {
+        b.push(coeffs[i] + b[i - 1] * a);
+      }
+      const residuo = b[b.length - 1];
+      const esRaiz = residuo === 0;
+
+      document.getElementById('horner-output').innerHTML = `
+        <strong>Evaluación en x = ${a}:</strong> Residuo / P(${a}) = <strong>${residuo}</strong><br>
+        <strong>Cociente (grados 3 a 0):</strong> [${b.slice(0, -1).join(', ')}]<br>
+        <strong>Teorema del Factor:</strong> ${
+          esRaiz
+            ? `x = ${a} SÍ es raíz y (x - ${a}) es factor exacto.`
+            : `x = ${a} NO es raíz (residuo distinto de 0).`
+        }
+      `;
+    }
+
+    function parseNums(str) {
+      return str
+        .split(',')
+        .map(x => Number(x.trim()))
+        .filter(n => !Number.isNaN(n));
+    }
+
+    function evalStats() {
+      const nums = parseNums(document.getElementById('stats-input').value);
+      if (!nums.length) {
+        document.getElementById('stats-output').textContent = 'Ingresa al menos un número válido.';
+        return;
+      }
+      const sorted = [...nums].sort((a, b) => a - b);
+      const n = sorted.length;
+      const mean = nums.reduce((acc, v) => acc + v, 0) / n;
+      const mid = Math.floor(n / 2);
+      const median = n % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+      const range = sorted[n - 1] - sorted[0];
+      const variance = n > 1
+        ? nums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1)
+        : 0;
+      const stdDev = Math.sqrt(variance);
+
+      document.getElementById('stats-output').innerHTML = `
+        <strong>n = ${n}</strong> · Ordenados: [${sorted.join(', ')}]<br>
+        <strong>Media (x̄):</strong> ${mean.toFixed(2)} ·
+        <strong>Mediana:</strong> ${median.toFixed(2)} ·
+        <strong>Rango:</strong> ${range.toFixed(2)} ·
+        <strong>Desv. estándar (s):</strong> ${stdDev.toFixed(2)}
+      `;
+    }
+
+    function evalQuantile() {
+      const nums = parseNums(document.getElementById('quant-data').value).sort((a, b) => a - b);
+      const k = Math.min(99, Math.max(1, Number(document.getElementById('quant-k').value) || 50));
+      if (!nums.length) {
+        document.getElementById('quant-output').textContent = 'Ingresa datos válidos.';
+        return;
+      }
+      const pos = (k / 100) * (nums.length - 1);
+      const lo = Math.floor(pos);
+      const hi = Math.ceil(pos);
+      const val = lo === hi ? nums[lo] : nums[lo] + (pos - lo) * (nums[hi] - nums[lo]);
+
+      document.getElementById('quant-output').innerHTML = `
+        <strong>Percentil P<sub>${k}</sub>:</strong> <strong>${val.toFixed(2)}</strong><br>
+        <strong>Datos ordenados:</strong> [${nums.join(', ')}]
+      `;
+    }
+
+    evalHorner();
+    evalStats();
+    evalQuantile();
+  </script>
+</body>
+</html>
